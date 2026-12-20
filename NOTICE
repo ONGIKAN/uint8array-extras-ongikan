@@ -1,0 +1,16 @@
+ONGIKAN variant of sindresorhus/uint8array-extras
+=================================================
+
+This project is a modified fork based on the upstream repository:
+
+  Upstream URL:   https://github.com/sindresorhus/uint8array-extras
+  Upstream commit: 339e05832ab40e45f505980524f053405276702f
+  Upstream baseline version: v1.6.0
+
+Upstream license: MIT (see the `license` file). The upstream copyright notice
+and permission notice are retained verbatim in that file:
+
+  Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+
+Modifications made by ONGIKAN are distributed under the same MIT license terms.
+See `readme.md` for the list of changes applied on top of the upstream baseline.

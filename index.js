@@ -187,16 +187,20 @@ export function base64ToString(base64String) {
 
 const byteToHexLookupTable = Array.from({length: 256}, (_, index) => index.toString(16).padStart(2, '0'));
 
-export function uint8ArrayToHex(array) {
+export function uint8ArrayToHex(array, {delimiter = ''} = {}) {
 	assertUint8ArrayOrArrayBuffer(array);
 	array = toUint8ArrayIfArrayBuffer(array);
 
 	// Concatenating a string is faster than using an array.
 	let hexString = '';
 
-	// eslint-disable-next-line unicorn/no-for-loop -- Max performance is critical.
+	// Max performance is critical.
 	for (let index = 0; index < array.length; index++) {
 		hexString += byteToHexLookupTable[array[index]];
+
+		if (delimiter !== '' && index < array.length - 1) {
+			hexString += delimiter;
+		}
 	}
 
 	return hexString;
@@ -284,11 +288,44 @@ export function getUintBE(view) {
 }
 
 /**
-@param {Uint8Array | ArrayBuffer} array
-@param {Uint8Array | ArrayBuffer} value
+@param {DataView} view
 @returns {number}
 */
-export function indexOf(array, value) {
+export function getUintLE(view) {
+	const {byteLength} = view;
+
+	if (byteLength === 6) {
+		return view.getUint32(0, true) + (view.getUint16(4, true) * (2 ** 32));
+	}
+
+	if (byteLength === 5) {
+		return view.getUint32(0, true) + (view.getUint8(4, true) * (2 ** 32));
+	}
+
+	if (byteLength === 4) {
+		return view.getUint32(0, true);
+	}
+
+	if (byteLength === 3) {
+		return view.getUint16(0, true) + (view.getUint8(2, true) * (2 ** 16));
+	}
+
+	if (byteLength === 2) {
+		return view.getUint16(0, true);
+	}
+
+	if (byteLength === 1) {
+		return view.getUint8(0);
+	}
+}
+
+/**
+@param {Uint8Array | ArrayBuffer} array
+@param {Uint8Array | ArrayBuffer} value
+@param {{fromIndex?: number}} [options]
+@returns {number}
+*/
+export function indexOf(array, value, {fromIndex = 0} = {}) {
 	array = toUint8ArrayIfArrayBuffer(array);
 	value = toUint8ArrayIfArrayBuffer(value);
 
@@ -303,9 +340,11 @@ export function indexOf(array, value) {
 		return -1;
 	}
 
+	const startIndex = Math.min(Math.max(0, Math.trunc(fromIndex) || 0), arrayLength);
+
 	const validOffsetLength = arrayLength - valueLength;
 
-	for (let index = 0; index <= validOffsetLength; index++) {
+	for (let index = startIndex; index <= validOffsetLength; index++) {
 		let isMatch = true;
 		for (let index2 = 0; index2 < valueLength; index2++) {
 			if (array[index + index2] !== value[index2]) {
@@ -325,8 +364,9 @@ export function indexOf(array, value) {
 /**
 @param {Uint8Array | ArrayBuffer} array
 @param {Uint8Array | ArrayBuffer} value
+@param {{fromIndex?: number}} [options]
 @returns {boolean}
 */
-export function includes(array, value) {
-	return indexOf(array, value) !== -1;
+export function includes(array, value, options = {}) {
+	return indexOf(array, value, options) !== -1;
 }

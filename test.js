@@ -16,6 +16,7 @@ import {
 	uint8ArrayToHex,
 	hexToUint8Array,
 	getUintBE,
+	getUintLE,
 	indexOf,
 	includes,
 } from './index.js';
@@ -230,6 +231,14 @@ test('uint8ArrayToHex with ArrayBuffer', t => {
 	t.is(uint8ArrayToHex(fixture), '000f10ff');
 });
 
+test('uint8ArrayToHex - delimiter option', t => {
+	const fixture = new Uint8Array([0, 15, 16, 255]);
+	t.is(uint8ArrayToHex(fixture, {delimiter: ':'}), '00:0f:10:ff');
+	t.is(uint8ArrayToHex(fixture, {delimiter: ' '}), '00 0f 10 ff');
+	t.is(uint8ArrayToHex(fixture, {delimiter: ''}), '000f10ff');
+	t.is(uint8ArrayToHex(new Uint8Array([0xAB]), {delimiter: ':'}), 'ab');
+});
+
 test('hexToUint8Array', t => {
 	const fixtureString = 'Hello - a Ā 𐀀 文 🦄';
 	const fixtureHex = Buffer.from(fixtureString).toString('hex'); // eslint-disable-line n/prefer-global/buffer
@@ -306,6 +315,38 @@ test('indexOf - with ArrayBuffer', t => {
 	const fixture = new Uint8Array([0x12, 0x34, 0x56, 0x78, 0x90]);
 	t.is(indexOf(fixture.buffer, new Uint8Array([0x56, 0x78])), 2);
 	t.is(indexOf(fixture, new Uint8Array([0x56, 0x78]).buffer), 2);
+});
+
+test('getUintLE', t => {
+	const fixture = [0x12, 0x34, 0x56, 0x78, 0x90, 0xab]; // eslint-disable-line unicorn/number-literal-case
+
+	for (let index = 1; index < 6; index += 1) {
+		t.is(getUintLE(new DataView(new Uint8Array(fixture).buffer, 0, index)), Buffer.from(fixture).readUIntLE(0, index)); // eslint-disable-line n/prefer-global/buffer
+	}
+
+	for (let index = 0; index < 5; index += 1) {
+		t.is(getUintLE(new DataView(new Uint8Array(fixture).buffer, index, 6 - index)), Buffer.from(fixture).readUIntLE(index, 6 - index)); // eslint-disable-line n/prefer-global/buffer
+	}
+});
+
+test('indexOf - fromIndex option', t => {
+	const fixture = [0x12, 0x34, 0x56, 0x78, 0x90, 0xab, 0x12, 0x34]; // eslint-disable-line unicorn/number-literal-case
+	const sequence = [0x12, 0x34];
+
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence)), 0);
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 1}), 6);
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 6}), 6);
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 7}), -1);
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: -3}), 0);
+	t.is(indexOf(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 100}), -1);
+});
+
+test('includes - fromIndex option', t => {
+	const fixture = [0x12, 0x34, 0x56, 0x78, 0x90, 0xab, 0x12, 0x34]; // eslint-disable-line unicorn/number-literal-case
+	const sequence = [0x12, 0x34];
+
+	t.true(includes(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 1}));
+	t.false(includes(new Uint8Array(fixture), new Uint8Array(sequence), {fromIndex: 7}));
 });
 
 test('includes', t => {

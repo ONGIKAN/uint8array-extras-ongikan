@@ -1,10 +1,9 @@
 {
-	"name": "uint8array-extras",
-	"version": "1.6.0",
-	"description": "Useful utilities for working with Uint8Array (and Buffer)",
+	"name": "uint8array-extras-ongikan",
+	"version": "1.6.0-ongikan.1",
+	"description": "ONGIKAN variant of sindresorhus/uint8array-extras (MIT, based on v1.6.0): adds getUintLE little-endian reader, fromIndex search offset and hex delimiter option",
 	"license": "MIT",
-	"repository": "sindresorhus/uint8array-extras",
-	"funding": "https://github.com/sponsors/sindresorhus",
+	"repository": "ONGIKAN/uint8array-extras-ongikan",
 	"author": {
 		"name": "Sindre Sorhus",
 		"email": "sindresorhus@gmail.com",
@@ -24,14 +23,14 @@
 	},
 	"files": [
 		"index.js",
-		"index.d.ts"
+		"index.d.ts",
+		"NOTICE"
 	],
 	"keywords": [
 		"uint8array",
 		"uint8",
 		"typedarray",
 		"buffer",
-		"typedarray",
 		"arraybuffer",
 		"is",
 		"assert",
@@ -43,7 +42,8 @@
 		"atob",
 		"btoa",
 		"hex",
-		"hexadecimal"
+		"hexadecimal",
+		"ongikan-variant"
 	],
 	"devDependencies": {
 		"ava": "^6.4.1",

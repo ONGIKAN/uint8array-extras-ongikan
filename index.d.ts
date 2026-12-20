@@ -251,6 +251,8 @@ Convert a `Uint8Array` to a Hex string.
 
 Replacement for [`Buffer#toString('hex')`](https://nodejs.org/api/buffer.html#buftostringencoding-start-end).
 
+@param options.delimiter - String inserted between consecutive byte pairs. Default: `''` (no separator)
+
 @example
 ```
 import {uint8ArrayToHex} from 'uint8array-extras';
@@ -259,9 +261,12 @@ const byteArray = new Uint8Array([72, 101, 108, 108, 111]);
 
 console.log(uint8ArrayToHex(byteArray));
 //=> '48656c6c6f'
+
+console.log(uint8ArrayToHex(byteArray, {delimiter: ':'}));
+//=> '48:65:6c:6c:6f'
 ```
 */
-export function uint8ArrayToHex(array: Uint8Array | ArrayBuffer): string;
+export function uint8ArrayToHex(array: Uint8Array | ArrayBuffer, options?: {delimiter?: string}): string;
 
 /**
 Convert a Hex string to a `Uint8Array`.
@@ -296,9 +301,28 @@ console.log(getUintBE(new DataView(byteArray.buffer)));
 export function getUintBE(view: DataView): number; // eslint-disable-line @typescript-eslint/naming-convention
 
 /**
+Read `DataView#byteLength` number of bytes from the given view as a little-endian number, up to 48-bit.
+
+Companion to `getUintBE` that interprets the bytes in little-endian order.
+
+@example
+```
+import {getUintLE} from 'uint8array-extras';
+
+const byteArray = new Uint8Array([0xab, 0x90, 0x78, 0x56, 0x34, 0x12]);
+
+console.log(getUintLE(new DataView(byteArray.buffer)));
+//=> 20015998341291
+```
+*/
+export function getUintLE(view: DataView): number; // eslint-disable-line @typescript-eslint/naming-convention
+
+/**
 Find the index of the first occurrence of the given sequence of bytes (`value`) within the given `Uint8Array` (`array`).
 
 Replacement for [`Buffer#indexOf`](https://nodejs.org/api/buffer.html#bufindexofvalue-byteoffset-encoding). `Uint8Array#indexOf` only takes a number which is different from Buffer's `indexOf` implementation.
+
+@param options.fromIndex - Position to start searching at. Negative or non-finite values are clamped to `0`. Default: `0`
 
 @example
 ```
@@ -308,9 +332,12 @@ const byteArray = new Uint8Array([0x12, 0x34, 0x56, 0x78, 0x90, 0xab, 0xcd, 0xef
 
 console.log(indexOf(byteArray, new Uint8Array([0x78, 0x90])));
 //=> 3
+
+console.log(indexOf(byteArray, new Uint8Array([0x12, 0x34]), {fromIndex: 1}));
+//=> -1
 ```
 */
-export function indexOf(array: Uint8Array | ArrayBuffer, value: Uint8Array | ArrayBuffer): number;
+export function indexOf(array: Uint8Array | ArrayBuffer, value: Uint8Array | ArrayBuffer, options?: {fromIndex?: number}): number;
 
 /**
 Checks if the given sequence of bytes (`value`) is within the given `Uint8Array` (`array`).
@@ -318,6 +345,8 @@ Checks if the given sequence of bytes (`value`) is within the given `Uint8Array`
 Returns true if the value is included, otherwise false.
 
 Replacement for [`Buffer#includes`](https://nodejs.org/api/buffer.html#bufincludesvalue-byteoffset-encoding). `Uint8Array#includes` only takes a number which is different from Buffer's `includes` implementation.
+
+@param options.fromIndex - Position to start searching at, forwarded to `indexOf`. Default: `0`
 
 ```
 import {includes} from 'uint8array-extras';
@@ -328,4 +357,4 @@ console.log(includes(byteArray, new Uint8Array([0x78, 0x90])));
 //=> true
 ```
 */
-export function includes(array: Uint8Array | ArrayBuffer, value: Uint8Array | ArrayBuffer): boolean;
+export function includes(array: Uint8Array | ArrayBuffer, value: Uint8Array | ArrayBuffer, options?: {fromIndex?: number}): boolean;
